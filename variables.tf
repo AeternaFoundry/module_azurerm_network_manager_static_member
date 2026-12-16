@@ -30,6 +30,21 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_static_members : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_static_members : (
+        (can(regex("^(/[^/]+/[^/]+)+$", v.target_virtual_network_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.target_virtual_network_id)))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
 }
 
